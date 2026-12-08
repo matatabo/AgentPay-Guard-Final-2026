@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="MU JIAN">
+  <meta name="last-modified-by" content="MU JIAN">
+  <meta name="color-scheme" content="light">
+  <title>AgentPay Guard · 预付次数包</title>
+  <link rel="stylesheet" href="/static/agent_center.css">
+  <link rel="stylesheet" href="/static/prepaid_center.css">
+  <script src="/static/prepaid_center.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至次数包中心</a>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="/prepaid"><span class="brand-mark" aria-hidden="true">A</span><span>AgentPay <strong>Guard</strong></span></a><div class="header-actions"><span class="badge experiment">实验分支 · 固定次数包</span><a href="http://127.0.0.1:8026" class="stable-link">逐次付款版本 ↗</a></div></div></header>
+  <main id="main-content" class="page-shell">
+    <section class="hero" aria-labelledby="page-title"><div><p class="eyebrow">PREPAID API CALLS</p><h1 id="page-title">一次付款，分次调用。</h1><p class="hero-copy">先购买固定次数包，再逐次领取数据。购买上链，调用计次，费用分开看。</p></div><button class="button secondary" id="refresh-center" type="button">刷新状态 ↻</button></section>
+    <div id="app-message" class="message" role="status" aria-live="polite">正在连接次数包服务……</div>
+    <p id="network-note" class="environment-note">等待固定配置。</p>
+    <details class="identity-card"><summary>查看固定配置与授权边界</summary><dl class="identity-grid"><div><dt>Agent 地址</dt><dd id="agent-address">—</dd></div><div><dt>合约地址</dt><dd id="contract-address">—</dd></div><div><dt>授权 ID</dt><dd id="policy-id">—</dd></div><div><dt>Chain ID</dt><dd id="chain-id">—</dd></div></dl><p class="small muted">套餐总价仍受单笔上限、总预算、有效期及撤销限制；页面不能增加授权额度。撤销会阻止新付款，已付款的次数包权益保留。套餐款不会自动退款。</p></details>
+    <nav class="section-tabs" role="tablist" aria-label="次数包中心"><button id="tab-buy" role="tab" type="button" aria-selected="true" aria-controls="panel-buy" tabindex="0"><span>01</span>购买次数包</button><button id="tab-use" role="tab" type="button" aria-selected="false" aria-controls="panel-use" tabindex="-1"><span>02</span>使用与恢复</button><button id="tab-bills" role="tab" type="button" aria-selected="false" aria-controls="panel-bills" tabindex="-1"><span>03</span>费用与账单</button></nav>
+
+    <section id="last-result" class="card result-card" hidden aria-labelledby="result-title"><h2 id="result-title">本次操作结果</h2><p id="result-text"></p><p id="result-hash" class="mono"></p><details id="result-data-wrap" hidden><summary>查看本次返回的数据</summary><pre id="result-data"></pre></details></section>
+
+    <section id="panel-buy" class="tab-panel" role="tabpanel" aria-labelledby="tab-buy">
+      <div class="preview-grid"><article class="card purchase-card"><p class="eyebrow">ONE PURCHASE · MULTIPLE CALLS</p><h2>固定 <span id="pack-units">10</span> 次调用包</h2><p class="muted">一次链上付款取得一包使用权益。之后每次成功调用扣 1 次，不另外发起付款。</p><div class="purchase-price"><span>本包总价 · 从合约托管预算支付</span><strong id="pack-price">—</strong><small>每次价格 <span id="unit-price">—</span></small></div><p class="remaining">预览时剩余预算 <strong id="remaining-budget">—</strong></p><button type="button" class="button primary wide" id="create-preview" disabled>获取费用预览 →</button><p class="small muted">预览不签名付款、不广播。套餐总价超出已有授权时会拒绝，不会自动提高上限。</p></article>
+      <article class="card fee-card"><div class="card-heading"><div><p class="eyebrow">BEFORE YOU BUY</p><h2>这次购包的预计 Gas</h2></div><span id="preview-badge" class="badge neutral">尚未预览</span></div><div class="fee-total"><span>Agent 钱包支付的预计链上费用</span><strong id="estimated-fee">—</strong><small id="preview-expiry">先获取预览，再确认购买。</small></div><dl class="fee-breakdown"><div><dt>执行费</dt><dd id="execution-fee">—</dd></div><div><dt>L1 数据费</dt><dd id="l1-fee">—</dd></div><div><dt>Operator 费</dt><dd id="operator-fee">—</dd></div><div><dt>Gas price</dt><dd id="gas-price">—</dd></div><div class="balance-row"><dt>Agent 钱包余额</dt><dd id="wallet-balance">—</dd></div></dl><ul id="preview-reasons" class="reason-list" aria-label="预检结果"></ul><button type="button" id="confirm-payment" class="button primary wide" disabled>确认购买 10 次包</button><p class="small muted">签名前重新检查费用与报价。估算并非最终费用硬上限，实际费用以交易回执为准。</p></article></div>
+    </section>
+
+    <section id="panel-use" class="tab-panel" role="tabpanel" aria-labelledby="tab-use" hidden>
+      <div class="section-heading"><div><p class="eyebrow">USE YOUR PAID ENTITLEMENT</p><h2>次数与恢复</h2></div><span id="pack-count" class="badge neutral">0 个次数包</span></div>
+      <div class="info-strip">每次调用需要 Agent 身份验证，由商家网关持久化计次，不新增链上付款。中断后恢复同一个请求，不重复扣次；已支付权益不会因后续撤销而自动消失。</div>
+      <p id="pack-status-note" class="message error" hidden></p>
+      <div id="pending-purchases" class="recovery-list pending-list" aria-live="polite"></div>
+      <div id="packs-empty" class="card empty-state"><strong>还没有可用次数包</strong><p>先完成一次购包；如果付款中断，请恢复原付款。</p></div>
+      <div id="pack-list" class="recovery-list pack-list" aria-live="polite"></div>
+      <div class="section-heading usage-heading"><div><p class="eyebrow">CALLS ARE NOT NEW PAYMENTS</p><h2>调用记录</h2></div><span id="usage-count" class="badge neutral">0 条记录</span></div>
+      <div class="card table-card"><div class="table-scroll" tabindex="0" aria-label="调用记录，横向滚动查看全部列"><table><thead><tr><th scope="col">时间 · UTC</th><th scope="col">所属付款</th><th scope="col">调用请求 ID</th><th scope="col">状态</th></tr></thead><tbody id="usage-rows"></tbody></table></div><p id="usage-empty" class="empty-table">尚无调用记录。购买次数不等于已经使用次数。</p></div>
+    </section>
+
+    <section id="panel-bills" class="tab-panel" role="tabpanel" aria-labelledby="tab-bills" hidden>
+      <div class="section-heading"><div><p class="eyebrow">PURCHASE COST &amp; ACTUAL USE</p><h2>费用与账单</h2></div><a id="download-csv" class="button secondary" href="/api/history.csv" download>导出购买 CSV ↓</a></div>
+      <div class="billing-metrics prepaid-metrics"><article class="card"><span>已确认购包总额</span><strong id="purchase-total">—</strong><small>从用户的托管预算支付</small></article><article class="card"><span>购买交易实际 Gas</span><strong id="gas-total">—</strong><small id="gas-total-note">按交易哈希去重，包含失败交易费用</small></article><article class="card"><span>成功使用次数</span><strong id="calls-used">0</strong><small>按成功计次记录统计</small></article><article class="card amortization"><span>每次已使用调用的 Gas 摊销</span><strong id="amortized-fee">暂无</strong><small id="amortized-note">购包实际总 Gas ÷ 已成功使用次数；不是每次新增链上费用。</small></article></div>
+      <div class="card table-card"><div class="table-scroll" tabindex="0" aria-label="套餐购买账单，横向滚动查看全部列"><table><thead><tr><th scope="col">时间 · UTC</th><th scope="col">付款交易</th><th scope="col">状态</th><th scope="col">购包金额 · test ETH</th><th scope="col">Gas · test ETH</th></tr></thead><tbody id="bill-rows"></tbody></table></div><p id="bills-empty" class="empty-table">还没有购买记录。</p></div>
+      <p class="small muted">范围：当前 Agent 本机购买日志，不包含 Principal 部署、授权、撤销和退款费用。未使用的次数仍是已付款权益，不能按已使用次数计入。次数由商家网关记账；本原型使用合成 API 数据，不代表真实商业价格。</p>
+    </section>
+    <footer class="page-footer"><span>MSBD5017 · 独立实验扩展</span><span>Author: MU JIAN</span></footer>
+  </main>
+</body>
+</html>
