@@ -1,0 +1,4 @@
+# Base Sepolia integration and isolated EVM validation; Author: MU JIAN.
+web3==8.0.0
+eth-tester[py-evm]==0.14.0b1
+py-evm==0.12.1b1

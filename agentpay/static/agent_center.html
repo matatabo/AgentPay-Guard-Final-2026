@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="MU JIAN">
+  <meta name="last-modified-by" content="MU JIAN">
+  <meta name="color-scheme" content="light">
+  <title>AgentPay Guard · 购买中心</title>
+  <link rel="stylesheet" href="/static/agent_center.css">
+  <script src="/static/agent_center.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至购买中心</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="AgentPay Guard 购买中心首页"><span class="brand-mark" aria-hidden="true">A</span><span>AgentPay <strong>Guard</strong></span></a>
+      <span id="network-badge" class="badge neutral">正在连接</span>
+    </div>
+  </header>
+  <main id="main-content" class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div><p class="eyebrow">AGENT PAYMENT CENTER</p><h1 id="page-title">每次购买，都有据可查。</h1><p class="hero-copy">先看费用，再确认付款。中途断线时找回原购买，最后把交易整理成账单。</p></div>
+      <button type="button" class="button secondary" id="refresh-center">刷新状态 <span aria-hidden="true">↻</span></button>
+    </section>
+
+    <div id="app-message" class="message" role="status" aria-live="polite">正在读取付款配置和交易记录……</div>
+    <p id="network-note" class="environment-note">页面仅连接本机配置的 Agent 和固定服务。</p>
+    <details class="identity-card"><summary>查看本次固定配置</summary><dl class="identity-grid"><div><dt>Agent 地址</dt><dd id="agent-address">—</dd></div><div><dt>付款合约</dt><dd id="contract-address">—</dd></div><div><dt>授权 ID</dt><dd id="policy-id">—</dd></div><div><dt>Chain ID</dt><dd id="chain-id">—</dd></div></dl></details>
+
+    <nav class="section-tabs" role="tablist" aria-label="购买中心">
+      <button id="tab-preview" type="button" role="tab" aria-selected="true" aria-controls="panel-preview" tabindex="0"><span>01</span> 费用预览</button>
+      <button id="tab-recovery" type="button" role="tab" aria-selected="false" aria-controls="panel-recovery" tabindex="-1"><span>02</span> 状态与恢复</button>
+      <button id="tab-history" type="button" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1"><span>03</span> 历史账单</button>
+    </nav>
+
+    <section id="last-result" class="card result-card" hidden aria-labelledby="result-title"><h2 id="result-title">本次操作结果</h2><p id="result-text"></p><p id="result-hash" class="mono"></p><p id="result-fee" class="small muted"></p><details id="result-data-container" hidden><summary>查看返回的数据</summary><pre id="result-data"></pre></details></section>
+
+    <section id="panel-preview" class="tab-panel" role="tabpanel" aria-labelledby="tab-preview">
+      <div class="preview-grid">
+        <article class="card purchase-card">
+          <p class="eyebrow">FIXED PAID API</p><h2>购买一次 API 数据</h2><p class="muted">服务、收款方与价格由本机配置固定。页面不能更改授权或收款地址。</p>
+          <div class="purchase-price"><span>本次 API 价格</span><strong id="purchase-price">—</strong><small>从用户的合约托管预算中扣除</small></div>
+          <p class="remaining">预览时的剩余预算 <strong id="remaining-budget">—</strong></p>
+          <button type="button" id="create-preview" class="button primary wide" disabled>获取费用预览 <span aria-hidden="true">→</span></button>
+          <p class="small muted">预览会读取报价、余额和费用估算，不签名、不发送付款。</p>
+        </article>
+        <article class="card fee-card" aria-labelledby="fee-title">
+          <div class="card-heading"><div><p class="eyebrow">BEFORE YOU SIGN</p><h2 id="fee-title">预计链上费用</h2></div><span id="preview-badge" class="badge neutral">尚未预览</span></div>
+          <div class="fee-total"><span>预计 Gas 费用 · Agent 支付</span><strong id="fee-total">—</strong><small id="preview-expiry">获取预览后，确认按钮才会启用。</small></div>
+          <dl class="fee-breakdown">
+            <div><dt>执行费</dt><dd id="execution-fee">—</dd></div><div><dt>L1 数据费</dt><dd id="l1-fee">—</dd></div><div><dt>Operator 费</dt><dd id="operator-fee">—</dd></div>
+            <div><dt>Gas limit</dt><dd id="gas-limit">—</dd></div><div><dt>Gas price</dt><dd id="gas-price">—</dd></div><div class="balance-row"><dt>Agent 钱包余额</dt><dd id="wallet-balance">—</dd></div>
+          </dl>
+          <div class="limits-box"><h3>本机费用保护</h3><dl><div><dt>费用阈值</dt><dd id="max-fee-limit">—</dd></div><div><dt>Gas price 阈值</dt><dd id="max-price-limit">—</dd></div><div><dt>钱包保留余额</dt><dd id="reserve-limit">—</dd></div></dl></div>
+          <ul id="preview-reasons" class="reason-list" aria-label="费用检查结果"></ul>
+          <button type="button" id="confirm-payment" class="button primary wide" disabled>确认购买并支付</button>
+          <p class="small muted">签名前会重新检查。预估值随网络变化，最终费用以交易回执为准；费用阈值属于客户端保护，不能约束已泄露的 Agent 密钥。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-recovery" class="tab-panel" role="tabpanel" aria-labelledby="tab-recovery" hidden>
+      <div class="section-heading"><div><p class="eyebrow">CONTINUE THE ORIGINAL PURCHASE</p><h2>状态与恢复中心</h2></div><span id="status-count" class="badge neutral">0 笔记录</span></div>
+      <div class="info-strip">刷新只查询状态。点击“恢复原购买”才会继续处理原交易：可能重发同一份已签名交易，或用原付款领取数据，均不另建一笔付款。恢复沿用原签名；新付款费用阈值不会重写原交易。</div>
+      <ol class="state-guide" aria-label="购买流程"><li><span>1</span><strong>已准备</strong><small>签名已保存</small></li><li><span>2</span><strong>已广播</strong><small>等待链上回执</small></li><li><span>3</span><strong>已付款</strong><small>等待数据交付</small></li><li><span>4</span><strong>已交付</strong><small>购买完成</small></li></ol>
+      <div id="recovery-empty" class="card empty-state"><strong>还没有购买记录</strong><p>先在费用预览中完成一次购买，状态会显示在这里。</p></div>
+      <div id="recovery-list" class="recovery-list" aria-live="polite"></div>
+      <p class="small muted">链上失败的交易仍可能消耗 Gas；它不会自动重付。已完成的购买不需要再次付款。</p>
+    </section>
+
+    <section id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="section-heading"><div><p class="eyebrow">YOUR RECORDED TRANSACTIONS</p><h2>历史账单</h2></div><a id="download-csv" class="button secondary" href="/api/history.csv" download>导出 CSV <span aria-hidden="true">↓</span></a></div>
+      <form id="history-filters" class="card filters"><label>交易状态<select id="history-state" name="state"><option value="">全部状态</option><option value="prepared">已准备</option><option value="broadcast">已广播</option><option value="settled">已付款待交付</option><option value="delivered">已交付</option><option value="reverted">链上失败</option><option value="unknown">未知</option></select></label><label class="search-label">查找记录<input id="history-search" name="search" type="search" maxlength="200" placeholder="交易哈希、授权 ID 或付款地址" autocomplete="off"></label><button type="submit" id="apply-filters" class="button secondary">筛选</button><button type="button" id="clear-filters" class="button text-button">清除</button></form>
+      <div class="billing-metrics"><article class="card"><span>已确认购买金额</span><strong id="history-purchase-total">—</strong><small>API 价款 · 从托管预算支付</small></article><article class="card"><span>记录内链上费用</span><strong id="history-fee-total">—</strong><small id="history-fee-note">包含链上失败交易的费用</small></article><article class="card"><span>当前筛选的交易</span><strong id="history-count">0</strong><small>相同交易哈希只计一次</small></article></div>
+      <div class="card table-card"><div class="table-scroll" tabindex="0" aria-label="购买账单，横向滚动查看全部列"><table><thead><tr><th scope="col">时间 · UTC</th><th scope="col">交易 / 授权</th><th scope="col">状态</th><th scope="col">API 价款 · test ETH</th><th scope="col">Gas · test ETH</th><th scope="col">Gas 付款方</th></tr></thead><tbody id="history-rows"></tbody></table></div><p id="history-empty" class="empty-table">还没有匹配的交易记录。</p></div>
+      <p class="small muted">范围：此 Agent 的本机购买日志。部署、授权和其他钱包的交易不在这份账单中；未知费用不会当作零。恢复沿用原记录，不会增加一笔购买。</p>
+    </section>
+    <footer class="page-footer"><span>MSBD5017 · AgentPay Guard</span><span>Author: MU JIAN</span></footer>
+  </main>
+</body>
+</html>

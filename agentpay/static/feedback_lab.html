@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e3a">
+  <meta name="author" content="MU JIAN">
+  <meta name="last-modified-by" content="MU JIAN">
+  <title>AgentPay Guard — Payment Validation Lab</title>
+  <link rel="stylesheet" href="/static/feedback_lab.css">
+  <script src="/static/feedback_lab.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#experiment">Skip to experiment</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="AgentPay Guard validation lab home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>AgentPay <strong>Guard</strong></span></a>
+      <div class="header-labels" aria-label="Experiment environment"><span class="tag"><span class="status-dot" aria-hidden="true"></span>Local EVM</span><span class="tag quiet">Synthetic funds</span><span class="tag quiet">Real HTTP</span></div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">AGENTPAY GUARD / PAYMENT VALIDATION LAB</p>
+        <h1 id="page-title">Inspect spending controls.<br><span>Verify purchase recovery.</span></h1>
+        <p class="hero-copy">Run budget, per-payment and expiry checks against a fresh local Solidity contract, then inspect the balances, receipts and purchase outcomes.</p>
+      </div>
+      <aside class="decision-note" aria-label="Validation scope">
+        <p class="note-label">OBSERVABLE PAYMENT CONTROLS</p>
+        <p>Check the policy, the payment<br>and the resulting API delivery.</p>
+        <small>Fresh local runs · shareable evidence · no public-chain transaction or live model call.</small>
+      </aside>
+    </section>
+
+    <div class="experiment-grid" id="experiment">
+      <section class="card control-card" aria-labelledby="controls-title">
+        <div class="section-heading"><p class="eyebrow">01 / CHOOSE A VALIDATION</p><h2 id="controls-title">Run a payment scenario</h2></div>
+        <div class="control-switch" role="group" aria-label="Scenario category">
+          <button type="button" id="show-policy" aria-pressed="true" aria-controls="policy-controls">Spending controls</button>
+          <button type="button" id="show-recovery" aria-pressed="false" aria-controls="recovery-controls">Recovery</button>
+        </div>
+        <div id="policy-controls" class="scenario-panel">
+          <button class="scenario-button policy-button" id="run-budget-limit" type="button">
+            <span class="scenario-index" aria-hidden="true">1</span><span><strong>Cumulative budget</strong><small>Two purchases succeed; the next exceeds the remaining budget.</small></span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="scenario-button policy-button" id="run-per-payment-limit" type="button">
+            <span class="scenario-index" aria-hidden="true">2</span><span><strong>Per-payment limit</strong><small>The API price exceeds the policy's single-payment cap.</small></span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="scenario-button policy-button" id="run-expired-policy" type="button">
+            <span class="scenario-index" aria-hidden="true">3</span><span><strong>Policy expiry</strong><small>Advance the local chain past the policy's expiry, then request a purchase.</small></span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="control-note">These cases expose the existing policy checks. A denied request should leave the merchant balance and Agent nonce unchanged.</p>
+        </div>
+        <div id="recovery-controls" class="scenario-panel" hidden>
+        <button class="scenario-button payment-button" id="run-payment-first" type="button">
+          <span class="scenario-index" aria-hidden="true">A</span><span><strong>Payment settles first</strong><small>Pay → delay delivery → revoke → recover</small></span><span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+        <label class="checkbox-label" for="refund-unused"><input type="checkbox" id="refund-unused" checked><span>Also refund unused escrow<small>Returns only the unspent budget.</small></span></label>
+        <div class="control-divider"></div>
+        <button class="scenario-button revoke-button" id="run-revocation-first" type="button">
+          <span class="scenario-index" aria-hidden="true">B</span><span><strong>Revocation executes first</strong><small>Prepare payment → revoke → execute</small></span><span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+        <p class="control-note">The second case keeps enough budget available. The transaction is paused before broadcast, so this is a controlled ordering test.</p>
+        </div>
+        <div class="environment-note"><span class="note-icon" aria-hidden="true">i</span><p>Each run creates an isolated local EVM and contract. Any delivery failure is deliberately injected.</p></div>
+      </section>
+
+      <section class="results-area" id="results-area" aria-busy="false" aria-labelledby="results-title">
+        <div class="results-heading"><div><p class="eyebrow">02 / OBSERVE THE RESULT</p><h2 id="results-title">Inspect the actual outcome</h2></div><button class="download-button" id="download-evidence" type="button" disabled><span aria-hidden="true">↓</span> Download evidence</button></div>
+        <div id="run-status" class="run-status idle" role="status" aria-live="polite"><span class="run-status-icon" aria-hidden="true">◇</span><span id="run-status-text">Choose a scenario to produce fresh evidence.</span></div>
+        <div class="metrics" aria-label="Latest experiment outcome">
+          <article class="metric"><span class="metric-label">Merchant received</span><strong id="merchant-gain">—</strong><span class="metric-unit">wei · actual balance increase</span></article>
+          <article class="metric"><span class="metric-label">Spend broadcasts</span><strong id="spend-broadcasts">—</strong><span class="metric-unit">original transaction submissions</span></article>
+          <article class="metric outcome-metric"><span class="metric-label" id="outcome-label">Purchase outcome</span><strong id="purchase-outcome">—</strong><span class="metric-unit" id="outcome-note">Waiting for execution</span></article>
+        </div>
+        <div class="policy-facts" id="policy-facts" hidden aria-label="Observed policy status">
+          <span>Remaining escrow <strong id="remaining-amount">—</strong> wei</span>
+          <span>Per-payment cap <strong id="per-payment-cap">—</strong> wei</span>
+          <span>Completed purchases <strong id="purchases-succeeded">—</strong></span>
+          <span>Denial code <strong id="denial-code">—</strong></span>
+        </div>
+        <section class="card gas-card" id="gas-fees-card" hidden aria-labelledby="gas-fees-title">
+          <div class="gas-heading"><h3 id="gas-fees-title">Transaction fees</h3><span class="tag quiet">Local synthetic test ETH</span></div>
+          <div class="gas-summary-grid">
+            <div class="gas-total"><span class="metric-label">Total fees for this run</span><strong id="gas-fees-total">Unknown</strong><span id="gas-fees-status" class="gas-status">No fee evidence yet</span><small id="gas-fees-count"></small></div>
+            <div class="gas-payers"><h4>Fees by payer</h4><ul id="gas-fees-payers"></ul></div>
+          </div>
+          <p class="gas-note">Fees cover all recorded transactions, including deployment, policy actions and reverted payments. They are separate from API purchase amounts and the spending cap. Pre-payment rejection creates no payment transaction.</p>
+        </section>
+        <div class="card timeline-card">
+          <div class="timeline-heading"><h3>Execution timeline</h3><span class="timeline-mode" id="timeline-mode">No run yet</span></div>
+          <p class="fault-note" id="injected-fault" hidden></p>
+          <div class="timeline-empty" id="timeline-empty"><span aria-hidden="true">→</span><p>From policy to outcome.</p><small>Choose a spending-control or recovery scenario to produce fresh local evidence.</small></div>
+          <ol class="timeline" id="timeline" aria-label="Recorded execution steps"></ol>
+          <div class="run-facts" id="run-facts" hidden>
+            <span>Spent <strong id="spent-amount">—</strong> wei</span><span>Unused escrow returned <strong id="refunded-amount">—</strong> wei</span><span>Agent nonce change <strong id="nonce-delta">—</strong></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="evidence-section" id="evidence-section" hidden aria-label="Detailed verification evidence">
+      <details class="card evidence-details" id="checks-details"><summary><span><strong>Verification checks</strong><small id="checks-summary">Checks from the latest run</small></span><span class="details-arrow" aria-hidden="true">＋</span></summary><ul class="checks-grid" id="checks"></ul></details>
+      <details class="card evidence-details" id="transactions-details" open><summary><span><strong>Local transaction receipts and fees</strong><small id="chain-summary">Actual EVM execution records</small></span><span class="details-arrow" aria-hidden="true">＋</span></summary><div class="table-scroll" tabindex="0" aria-label="Transaction receipts and exact fees; scroll horizontally for all columns"><table><thead><tr><th scope="col">Action</th><th scope="col">Result</th><th scope="col">Fee payer</th><th scope="col">Block</th><th scope="col">Gas used</th><th scope="col">Gas fee · test ETH</th><th scope="col">Transaction hash</th></tr></thead><tbody id="transactions"></tbody></table></div><p class="evidence-note">Gas used counts execution units; the fee is an amount of test ETH. A reverted transaction still costs gas. Repeated recovery of the same transaction is counted once. Local test fees are not public Base Sepolia measurements.</p></details>
+    </section>
+    <footer class="page-footer"><p>MSBD5017 · Mu Jian / Chen Youyang · Payment Validation Lab</p><p>Local evidence explains behavior; it is not a public-chain audit.</p></footer>
+  </main>
+</body>
+</html>

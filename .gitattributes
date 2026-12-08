@@ -1,0 +1,7 @@
+# Contract artifacts bind to the exact LF source bytes on every platform.
+contracts/*.sol text eol=lf
+
+# Preserve the exact bytes hashed in the dated final presentation manifest.
+output/final_20261205/*.json text eol=lf
+output/final_20261205/*.md text eol=lf
+output/final_20261205/*.xml text eol=lf

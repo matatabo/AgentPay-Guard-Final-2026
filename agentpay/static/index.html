@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d35">
+  <meta name="author" content="MU JIAN">
+  <title>AgentPay Guard — Delegated Payments Lab</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to controls</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="AgentPay Guard home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>AgentPay <strong>Guard</strong></span>
+      </a>
+      <div class="header-tags"><span class="badge badge-mint"><span class="status-dot"></span>Local prototype</span><span class="badge badge-outline">Simulated funds</span></div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">MSBD5017 · DELEGATED PAYMENTS LAB</p>
+        <h1 id="page-title">An agent can spend.<br><span>You set the boundaries.</span></h1>
+        <p class="hero-copy">Authorize a paid API call with a signed policy. Set a budget, choose an expiry, and revoke access when you need to.</p>
+      </div>
+      <aside class="scope-note">
+        <span class="scope-number">01 / 01 / 01</span>
+        <p>One principal · one agent · one paid API</p>
+        <small>Local simulated settlement. No blockchain transaction or LLM is used in this baseline.</small>
+      </aside>
+    </section>
+
+    <section class="metrics" aria-label="Simulation totals">
+      <article class="metric"><span class="metric-label">Paid API price</span><div><strong id="price-value">25</strong><span class="unit">SIM / call</span></div><small>Fixed price · /paid/insight</small></article>
+      <article class="metric"><span class="metric-label">Total settled</span><div><strong id="spent-value">0</strong><span class="unit">SIM</span></div><small>Across all demo policies</small></article>
+      <article class="metric"><span class="metric-label">Payments accepted</span><div><strong id="accepted-value">0</strong><span class="metric-symbol positive" aria-hidden="true">↗</span></div><small>Policy checks passed</small></article>
+      <article class="metric"><span class="metric-label">Payments denied</span><div><strong id="denied-value">0</strong><span class="metric-symbol neutral" aria-hidden="true">⊘</span></div><small>Rejected without a new debit</small></article>
+    </section>
+
+    <section class="flow" aria-label="HTTP 402 payment flow">
+      <div class="flow-step"><span class="flow-index">01</span><div><strong>Request the API</strong><small>Agent asks for a resource</small></div></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="flow-step"><span class="flow-index">02</span><div><strong>HTTP 402 challenge</strong><small>Server returns payment terms</small></div></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="flow-step"><span class="flow-index">03</span><div><strong>Sign &amp; verify</strong><small>Check authority and limits</small></div></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="flow-step"><span class="flow-index">04</span><div><strong>Settle or reject</strong><small>Record the decision</small></div></div>
+    </section>
+
+    <div id="connection-message" class="connection-message" role="status" hidden></div>
+    <div id="mode-message" class="connection-message" role="status">Loading payment controls…</div>
+
+    <div class="workspace" id="workspace">
+      <section class="card policy-card" aria-labelledby="policy-heading">
+        <div class="card-heading"><div><p class="eyebrow">PRINCIPAL CONTROLS</p><h2 id="policy-heading">Define the permission</h2></div><span class="mini-icon" aria-hidden="true">⌘</span></div>
+        <form id="policy-form">
+          <div class="form-grid">
+            <label for="spending-cap">Total budget <span>SIM</span><input id="spending-cap" name="spending_cap" type="number" min="1" max="1000000000" step="1" value="60" required inputmode="numeric"></label>
+            <label for="per-payment-cap">Per-payment limit <span>SIM</span><input id="per-payment-cap" name="per_payment_cap" type="number" min="1" max="1000000000" step="1" value="30" required inputmode="numeric"></label>
+          </div>
+          <label for="valid-for">Authorization lifetime<select id="valid-for" name="valid_for_seconds"><option value="3600">1 hour</option><option value="300">5 minutes</option><option value="60">1 minute</option></select></label>
+          <button class="button button-primary button-full" type="submit" id="authorize-button"><span aria-hidden="true">＋</span> Create signed authorization</button>
+          <p id="signing-note" class="field-note">Loading signing mode…</p>
+        </form>
+
+        <div class="policy-divider"></div>
+        <div class="section-label"><h3>Inspect &amp; use a policy</h3><span id="policy-count" class="count">0 policies</span></div>
+        <label class="sr-only" for="policy-select">Select an authorization</label>
+        <select id="policy-select"><option value="">Create an authorization to begin</option></select>
+        <div id="policy-empty" class="empty-state compact"><span class="empty-symbol" aria-hidden="true">◇</span><p>No authority granted yet.</p><small>Create a policy above, or run a scenario.</small></div>
+        <div id="policy-details" hidden>
+          <div class="balance-heading"><span>Remaining budget</span><span id="policy-status" class="badge badge-mint">Active</span></div>
+          <p class="balance"><strong id="remaining-value">0</strong><span>SIM <span class="balance-total" id="budget-total">/ 60</span></span></p>
+          <div class="budget-track" role="progressbar" id="budget-meter" aria-label="Budget spent" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><span id="budget-fill"></span></div>
+          <div class="budget-caption"><span id="spent-caption">0 SIM spent</span><span id="limit-caption">30 SIM / payment</span></div>
+          <dl class="policy-meta"><div><dt>Principal → agent</dt><dd id="identity-value">principal-demo → agent-demo</dd></div><div><dt>Recipient</dt><dd id="recipient-value">merchant-demo</dd></div><div><dt>Expires</dt><dd id="expiry-value">—</dd></div><div><dt>Resource</dt><dd id="resource-value">/paid/insight</dd></div></dl>
+          <div class="action-row"><button id="pay-button" class="button button-primary" type="button">Call paid API <span aria-hidden="true">→</span></button><button id="revoke-button" class="button button-danger" type="button">Revoke</button></div>
+          <p class="field-note">Calling with a revoked or expired policy intentionally demonstrates the server's rejection.</p>
+        </div>
+        <div id="action-feedback" class="action-feedback" role="status" aria-live="polite" hidden><span id="feedback-label" class="feedback-label"></span><p id="feedback-message"></p><details><summary>View response</summary><pre id="feedback-json"></pre></details></div>
+      </section>
+
+      <section class="card scenario-card" aria-labelledby="scenario-heading">
+        <div class="card-heading"><div><p class="eyebrow">CHECK THE BOUNDARIES</p><h2 id="scenario-heading">Put the policy to the test</h2></div><button id="run-all-button" class="button button-subtle" type="button">Run all <span aria-hidden="true">↗</span></button></div>
+        <p class="card-description">Each scenario creates its own authorization. The server verifies the outcome against the expected result.</p>
+        <div class="scenario-grid">
+          <button class="scenario-button" type="button" data-scenario="happy"><span class="scenario-glyph" aria-hidden="true">✓</span><span><strong>Authorized payment</strong><small>Within budget and validity</small></span><span class="http-tag">200</span></button>
+          <button class="scenario-button" type="button" data-scenario="over_limit"><span class="scenario-glyph" aria-hidden="true">⊘</span><span><strong>Budget exhausted</strong><small>Two payments pass; the third fails</small></span><span class="http-tag">403</span></button>
+          <button class="scenario-button" type="button" data-scenario="revoked"><span class="scenario-glyph" aria-hidden="true">⊗</span><span><strong>After revocation</strong><small>Withdraw permission, then try to pay</small></span><span class="http-tag">403</span></button>
+          <button class="scenario-button" type="button" data-scenario="expired"><span class="scenario-glyph" aria-hidden="true">◷</span><span><strong>Expired authority</strong><small>Attempt payment after expiry</small></span><span class="http-tag">403</span></button>
+          <button class="scenario-button" type="button" data-scenario="replay"><span class="scenario-glyph" aria-hidden="true">↻</span><span><strong>Repeated proof</strong><small>Reuse an already accepted proof</small></span><span class="http-tag">409</span></button>
+        </div>
+        <div class="results-heading"><h3>Scenario results</h3><span id="results-count" class="count">No runs yet</span></div>
+        <div id="scenario-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true">↗</span><p>Make the checks visible.</p><small>Choose a scenario to see the actual response at each step.</small></div>
+        <div id="scenario-results" class="scenario-results" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="card audit-card" aria-labelledby="audit-heading">
+      <div class="card-heading"><div><p class="eyebrow">DECISION TRAIL</p><h2 id="audit-heading">Every decision leaves a record</h2></div><div class="audit-tools"><span id="last-updated" class="last-updated">Connecting…</span><button id="refresh-button" class="button button-subtle" type="button">Refresh <span aria-hidden="true">↻</span></button></div></div>
+      <div class="table-scroll"><table><thead><tr><th scope="col">Time</th><th scope="col">Policy</th><th scope="col">Event</th><th scope="col">Decision</th><th scope="col">Reason</th><th scope="col" class="amount-cell">Amount</th></tr></thead><tbody id="audit-body"><tr><td colspan="6" class="table-empty">No events yet. Create a policy to begin.</td></tr></tbody></table></div>
+      <div class="audit-footer"><span>Latest 100 events · newest first</span><span>SIM denotes simulated payment units.</span></div>
+    </section>
+    <footer class="page-footer"><p>MSBD5017 · Capped and Revocable Delegated Payments for AI Agents</p><p>Research prototype · local HTTP 402 flow · simulated settlement</p></footer>
+  </main>
+</body>
+</html>
+
